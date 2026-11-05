@@ -396,3 +396,8 @@ progress::-moz-progress-bar{background:var(--accent);border-radius:999px}
   .preset-row{gap:.3rem}
   .chip{padding:.28rem .5rem;font-size:.7rem}
 }
+
+/* Chrome 的数字输入框会画出很硬的上下三角按钮，深色主题下像两个空方块。 */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
