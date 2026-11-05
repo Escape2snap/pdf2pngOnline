@@ -220,9 +220,6 @@ body{
   background:var(--page-bg);
 }
 
-.page{padding-top:1rem}
-@media(min-width:768px){.page{padding-top:1.25rem}}
-
 .navbar{border:1px solid var(--line-divider);box-shadow:var(--shadow-card)}
 .brand{letter-spacing:-.015em}
 .brand-icon{width:1.45rem;height:1.45rem;margin-right:.15rem}
