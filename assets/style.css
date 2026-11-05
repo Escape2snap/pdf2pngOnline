@@ -1,6 +1,6 @@
 /* ===========================================================
    PDF 工坊 — 设计语言取自 Fuwari / overdose.chat
-   hue 315 / radius 1rem / page-width 78rem / Roboto + JetBrains Mono
+   hue 315 / radius 1rem / page-width 100rem / Roboto + JetBrains Mono
    =========================================================== */
 
 @font-face{font-family:"Roboto";font-style:normal;font-weight:400;font-display:swap;src:url("../vendor/fonts/roboto-400.woff2") format("woff2")}
@@ -12,7 +12,7 @@
 :root{
   --hue:315;
   --radius-large:1rem;
-  --page-width:78rem;
+  --page-width:100rem;
   --shadow-card:0 2px 4px rgba(0,0,0,.03);
   --shadow-float:0 18px 50px rgba(59,18,44,.10);
   --accent:oklch(0.60 0.15 var(--hue));
@@ -114,12 +114,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 
 /* ---------- 页面骨架 ---------- */
-.page{max-width:var(--page-width);margin:0 auto;padding:0 1rem 3rem}
-@media(min-width:768px){.page{padding:0 1rem 4rem}}
+.page{max-width:var(--page-width);margin:0 auto;padding:1rem 1rem 3rem}
+@media(min-width:768px){.page{padding:1rem 1rem 4rem}}
 .navbar{
-  position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
-  height:4.5rem;padding:0 1rem;border-radius:0 0 var(--radius-large) var(--radius-large);
-  background:var(--card-bg);
+  position:sticky;top:0;z-index:50;
+  background:var(--card-bg);border-bottom:1px solid var(--line-divider);
+}
+.navbar-inner{
+  max-width:var(--page-width);margin:0 auto;
+  height:4.5rem;padding:0 1rem;
+  display:flex;align-items:center;justify-content:space-between;
 }
 .brand{font-weight:700;font-size:1.05rem;height:3.25rem;padding:0 1.25rem;text-decoration:none;color:var(--primary)}
 .brand-icon{width:1.3rem;height:1.3rem;flex:0 0 auto;display:block}
@@ -220,12 +224,11 @@ body{
   background:var(--page-bg);
 }
 
-.navbar{border:1px solid var(--line-divider);box-shadow:var(--shadow-card)}
 .brand{letter-spacing:-.015em}
 .brand-icon{width:1.45rem;height:1.45rem;margin-right:.15rem}
 
 /* ---------- 主布局 ---------- */
-.layout{margin-top:1rem;align-items:start}
+.layout{margin-top:0;align-items:start}
 @media(min-width:1024px){.layout{grid-template-columns:21.5rem minmax(0,1fr)}}
 .sidebar{gap:1rem}
 .panel{padding:1.15rem;border:1px solid var(--line-divider);box-shadow:var(--shadow-card)}
@@ -370,7 +373,7 @@ progress::-moz-progress-bar{background:var(--accent);border-radius:999px}
   .upload-panel,.settings-panel{height:100%}
 }
 @media(max-width:760px){
-  .navbar{padding:0 .75rem}
+  .navbar-inner{padding:0 .75rem}
   .brand{padding:0 .8rem}
   .preview-stage{height:clamp(18rem,48vh,30rem);min-height:18rem;padding:.75rem}
 }
