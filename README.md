@@ -35,6 +35,13 @@ Esc UI 的色调、间距、圆角与动效全部来自 `--esc-*` token。
 - 选择保存在 `localStorage` 的 `esc:theme` / `esc:hue`；旧版 `pdf-theme` 会在启动时自动迁移。
 - 截图 / 评审可临时用 URL 参数覆盖：`?theme=dark&hue=180&density=compact`（不会写回本地）。
 
+### 尺寸
+
+壳层尺寸全部走 Esc UI 的共享 token：`--esc-bar-h`、`--esc-statusbar-h`、`--esc-controls-w`、`--esc-workspace-h`。
+本项目不覆盖 `--esc-split-aside` / `--esc-pane-h`：参数列取默认 21rem，结果区统一使用 `--esc-workspace-h`
+（随视口在 22–40rem 之间），状态栏保持单行；ICP 备案等页脚信息放在 `.esc-footer`。
+约定详见 [docs/sizing.md](https://github.com/Escape2snap/e5c4p3Template/blob/main/docs/sizing.md)。
+
 ## 文件结构
 
 ```text

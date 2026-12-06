@@ -94,7 +94,7 @@
 </header>
 
 <main class="esc-app__main" id="main">
-  <div class="esc-stack" style="--esc-gap: var(--esc-sp-4)">
+  <div class="esc-stack">
     <div class="esc-row page-head">
       <div class="esc-stack esc-stack--tight page-head__text">
         <span class="esc-eyebrow">PDF · PNG · LOCAL</span>
@@ -107,7 +107,8 @@
       </div>
     </div>
 
-    <div class="esc-split tool-split" style="--esc-split-aside: 21rem">
+    <!-- 壳层尺寸走 Esc UI 默认 token；不要在这里写 --esc-split-aside / --esc-pane-h（见模板 docs/sizing.md）。 -->
+    <div class="esc-split">
       <aside class="esc-stack">
         <section class="esc-card" aria-labelledby="file-heading">
           <div class="esc-card__head">
@@ -170,7 +171,7 @@
               <span class="esc-switch__track"></span>
               导出全部页面
             </label>
-            <div class="esc-grid esc-grid--2 page-range" id="page-range" style="--esc-gap: var(--esc-sp-3)">
+            <div class="esc-grid esc-grid--2 page-range" id="page-range">
               <div class="esc-field">
                 <label class="esc-field__label" for="page-from">起始页</label>
                 <input class="esc-input esc-input--mono" type="number" id="page-from" min="1" step="1" value="1" disabled>
@@ -210,7 +211,7 @@
       </aside>
 
       <div class="esc-stack">
-        <section class="esc-pane preview-panel" id="preview-panel" aria-labelledby="preview-heading">
+        <section class="esc-pane esc-pane--fill preview-panel" id="preview-panel" aria-labelledby="preview-heading">
           <div class="esc-pane__head">
             <h2 class="esc-pane__title" id="preview-heading">
               <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-image"></use></svg>预览
@@ -268,11 +269,21 @@
   </div>
 </main>
 
+<!-- 状态栏只放状态并保持单行；备案 / 版权等页脚信息放 .esc-footer。 -->
 <footer class="esc-statusbar">
   <span class="esc-statusbar__item"><span class="esc-dot esc-dot--ok"></span>本地处理</span>
-  <span class="esc-statusbar__item">无上传 · 无后端</span>
-  <span class="esc-statusbar__item"><!--ICP--></span>
-  <span class="esc-statusbar__item esc-statusbar__item--push">PDF.js 6.4.299 · Esc UI</span>
+  <span class="esc-statusbar__item">无上传</span>
+  <span class="esc-statusbar__item esc-statusbar__item--push">PNG</span>
+</footer>
+
+<footer class="esc-footer">
+  <div class="esc-footer__inner">
+    <span>PDF 工坊 · PDF → PNG · 文件只在浏览器内解析</span>
+    <span class="esc-row esc-row--tight">
+      <span class="esc-mono">PDF.js 6.4.299 · Esc UI</span>
+      <!--ICP-->
+    </span>
+  </div>
 </footer>
 
 <dialog class="esc-dialog esc-dialog--sm" id="password-dialog" aria-labelledby="password-title">

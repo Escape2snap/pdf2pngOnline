@@ -30,15 +30,13 @@
 }
 
 /* ---------- 主布局 ---------- */
-.tool-split { align-items: stretch; }
-.tool-split > .esc-stack { min-height: 0; }
 .preview-panel {
-  flex: 1 1 auto;
-  height: 36rem;
-  height: clamp(30rem, calc(100dvh - 19rem), 48rem);
-  min-height: 0;
+  /* 结果区高度使用共享 token；页面不写自己的 clamp / 固定 rem。 */
+  height: var(--esc-workspace-h);
 }
 .preview-panel .esc-pane__body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   padding: var(--esc-sp-3);
   gap: var(--esc-sp-3);
   overflow: hidden;
@@ -146,7 +144,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1 1 auto;
   min-height: 0;
   padding: var(--esc-sp-3);
   border-radius: var(--esc-r-md);
@@ -157,7 +154,6 @@
 .preview-stage .esc-empty {
   flex: 1 1 auto;
   align-self: stretch;
-  min-height: 18rem;
 }
 .preview-empty { color: var(--esc-fg-3); }
 .preview-loading {
@@ -172,7 +168,7 @@
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: calc(100% - 3rem);
+  max-height: 100%;
   object-fit: contain;
   background: var(--pdf-paper);
   border-radius: 2px;
@@ -301,31 +297,15 @@
 .password-form .esc-alert { align-items: flex-start; }
 
 /* 部署时注入的备案号（deploy/footer.html） */
+.icp::before { content: "·"; margin-inline-end: .35em; opacity: .55; }
 .icp a { color: inherit; text-decoration: underline dashed var(--esc-line-strong); text-underline-offset: .2em; }
 .icp a:hover { color: var(--esc-accent-fg); }
 
 /* ---------- 响应式 ---------- */
-@media (max-width: 64rem) {
-  .preview-panel { height: auto; }
-  .preview-stage {
-    flex: 0 0 auto;
-    height: clamp(20rem, 50vh, 34rem);
-    min-height: 20rem;
-  }
-}
-@media (min-width: 40rem) and (max-width: 64rem) {
-  .tool-split > aside {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-  .tool-split > aside .privacy-note { grid-column: 1 / -1; }
-}
 @media (max-width: 40rem) {
   .page-head { align-items: flex-start; }
   .page-head__badges { margin-inline-start: 0; }
-  .preview-stage { height: clamp(18rem, 52vh, 32rem); min-height: 18rem; padding: var(--esc-sp-2); }
-  .preview-stage canvas { max-height: calc(100% - 2rem); }
+  .preview-stage { padding: var(--esc-sp-2); }
   .result-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--esc-sp-2);

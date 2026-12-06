@@ -1,8 +1,9 @@
 # Esc UI 1.0（vendored）
 
-来源：[Escape2snap/e5c4p3Template](https://github.com/Escape2snap/e5c4p3Template) · `dist/`（2026-12，commit `b8d37e6`）。
+来源：[Escape2snap/e5c4p3Template](https://github.com/Escape2snap/e5c4p3Template) · `dist/`（2026-12，commit `b022457`）。
 
-- `esc.min.css`：设计系统样式，字体路径相对本文件指向 `./fonts/`。
+- `esc.min.css`：设计系统样式，字体路径相对本文件指向 `./fonts/`；壳层尺寸 token
+  （`--esc-bar-h` / `--esc-statusbar-h` / `--esc-controls-w` / `--esc-workspace-h`）来自模板 `docs/sizing.md`。
 - `esc.js`：主题 / 色相 / 浮层 / toast / 拖拽等行为，ES module。
 - `boot.js`：在首帧前恢复 `esc:theme` / `esc:hue` / `esc:density`，必须放在样式表之前。
 - `icons.js`：注入 64 个图标的 SVG sprite。
