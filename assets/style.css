@@ -241,21 +241,20 @@
   animation-delay: calc(var(--esc-i, 0) * 35ms * var(--esc-speed));
 }
 .page-thumb {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 14.5rem;
   padding: var(--esc-sp-3);
   background: var(--esc-surface-2);
   border-block-end: var(--esc-hair-strong) dashed var(--esc-line);
+  overflow: hidden;
 }
 .page-thumb img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  background: var(--pdf-paper);
-  box-shadow: var(--esc-shadow-1);
-  outline: var(--esc-hair) solid var(--esc-line);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px var(--esc-sh-a));
 }
 .page-info {
   display: flex;
