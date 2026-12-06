@@ -1,5 +1,6 @@
 import * as pdfjsLib from "../vendor/pdfjs/pdf.min.mjs";
 import { zipSync } from "../vendor/fflate/fflate.mjs";
+import Esc from "../vendor/esc/esc.js";
 
 const PDFJS_BASE = new URL("../vendor/pdfjs/", import.meta.url);
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdf.worker.min.mjs", PDFJS_BASE).href;
@@ -15,7 +16,6 @@ const DEFAULT_DPI = 300;
 
 const $ = (id) => document.getElementById(id);
 const els = {
-  theme: $("theme-switch"),
   dropzone: $("dropzone"),
   dropEmpty: $("drop-empty"),
   fileInput: $("file-input"),
@@ -38,7 +38,9 @@ const els = {
   previewLoading: $("preview-loading"),
   previewMeta: $("preview-meta"),
   convert: $("convert"),
+  convertLabel: $("convert-label"),
   downloadZip: $("download-zip"),
+  downloadZipLabel: $("download-zip-label"),
   cancel: $("cancel"),
   reset: $("reset"),
   progressWrap: $("progress-wrap"),
@@ -56,6 +58,11 @@ const els = {
   passwordError: $("password-error"),
   passwordCancel: $("password-cancel"),
 };
+
+/* 密码框是模态输入：点遮罩不关闭，避免误触丢掉正在解析的 PDF。Esc 与“取消”仍可退出。 */
+els.passwordDialog.addEventListener("click", (event) => {
+  if (event.target === els.passwordDialog) event.stopPropagation();
+});
 
 const state = {
   file: null,
@@ -128,7 +135,9 @@ function readRange() {
 
 function setStatus(message, kind = "") {
   els.status.textContent = message || "";
-  els.status.className = "status" + (kind ? ` is-${kind}` : "");
+  const tone = kind === "success" ? "ok" : kind === "error" ? "danger" : kind;
+  if (tone) els.status.dataset.kind = tone;
+  else delete els.status.dataset.kind;
 }
 
 function setProgress(value, total, label) {
@@ -160,6 +169,8 @@ function setBusy(busy, showCancel = false) {
   els.allPages.disabled = busy;
   els.pageFrom.disabled = busy || els.allPages.checked;
   els.pageTo.disabled = busy || els.allPages.checked;
+  els.dpiPresets.querySelectorAll("[data-dpi]").forEach((button) => { button.disabled = busy; });
+  els.reset.disabled = busy;
   els.cancel.hidden = !(busy && showCancel);
   if (busy && showCancel) els.cancel.disabled = false;
   updateConvertState();
@@ -178,7 +189,7 @@ function showFile(file) {
 function clearFileView() {
   els.fileCard.hidden = true;
   els.dropEmpty.hidden = false;
-  els.dropzone.classList.remove("has-file", "is-dragover");
+  els.dropzone.classList.remove("has-file", "is-over");
   els.fileName.textContent = "document.pdf";
   els.fileMeta.textContent = "—";
   els.fileHint.textContent = "未选择";
@@ -194,8 +205,10 @@ function clearResults() {
   els.resultsPanel.hidden = true;
   els.resultsMeta.textContent = "";
   els.downloadZip.hidden = true;
-  els.downloadZip.textContent = "下载全部 ZIP";
-  els.convert.textContent = "开始转换";
+  els.downloadZipLabel.textContent = "下载全部 ZIP";
+  els.convertLabel.textContent = "开始转换";
+  els.convert.classList.add("esc-btn--primary");
+  els.convert.classList.remove("esc-btn--soft");
 }
 
 function showEmptyPreview() {
@@ -220,25 +233,9 @@ function updateDpiUi() {
   const dpi = readDpi();
   state.dpi = dpi;
   els.dpiPresets.querySelectorAll("[data-dpi]").forEach((button) => {
-    button.classList.toggle("is-active", Number(button.dataset.dpi) === dpi);
+    button.setAttribute("aria-pressed", String(Number(button.dataset.dpi) === dpi));
   });
 }
-
-/* ================= 主题 ================= */
-
-function syncThemeButton() {
-  const dark = document.documentElement.classList.contains("dark");
-  els.theme.setAttribute("aria-label", dark ? "切换到浅色" : "切换到深色");
-}
-
-els.theme.addEventListener("click", () => {
-  const dark = document.documentElement.classList.toggle("dark");
-  try {
-    localStorage.setItem("pdf-theme", dark ? "dark" : "light");
-  } catch (e) {}
-  syncThemeButton();
-});
-syncThemeButton();
 
 /* ================= PDF 文档 ================= */
 
@@ -396,7 +393,7 @@ async function handleFile(file) {
     await renderPreview(1);
     await updateSummary();
     setStatus(`已载入 ${pdf.numPages} 页`, "success");
-    els.convert.textContent = "开始转换";
+    els.convertLabel.textContent = "开始转换";
   } catch (error) {
     if (state.passwordCancelled) {
       setStatus("已取消输入密码。", "");
@@ -552,6 +549,7 @@ function canvasToPng(canvas) {
 function addResultCard(result) {
   const card = document.createElement("article");
   card.className = "page-card";
+  card.style.setProperty("--esc-i", String(state.results.length % 8));
 
   const thumb = document.createElement("div");
   thumb.className = "page-thumb";
@@ -569,7 +567,7 @@ function addResultCard(result) {
   const label = document.createElement("span");
   label.textContent = `第 ${result.pageNumber} 页`;
   const badge = document.createElement("span");
-  badge.className = "page-badge";
+  badge.className = "esc-badge esc-badge--mono esc-badge--outline";
   badge.textContent = "PNG";
   title.append(label, badge);
 
@@ -583,10 +581,10 @@ function addResultCard(result) {
   dimensions.className = "page-meta";
   dimensions.textContent = `${result.dpi} DPI`;
   const link = document.createElement("a");
-  link.className = "dl-link";
+  link.className = "esc-btn esc-btn--ghost esc-btn--sm page-download";
   link.href = result.url;
   link.download = result.filename;
-  link.textContent = "下载";
+  link.innerHTML = '<svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-download"></use></svg>下载';
   actions.append(dimensions, link);
 
   info.append(title, meta, actions);
@@ -608,7 +606,7 @@ async function convert() {
   clearResults();
   state.cancelled = false;
   setBusy(true, true);
-  els.convert.textContent = "转换中…";
+  els.convertLabel.textContent = "转换中…";
   els.resultsPanel.hidden = false;
   els.resultsMeta.textContent = `${range.count} 页 · ${dpi} DPI`;
   setStatus("正在检查页面尺寸…");
@@ -668,9 +666,16 @@ async function convert() {
 
     if (state.cancelled) {
       setStatus(`已取消，保留已完成的 ${completed} 页。`, "");
+      Esc.toast({ title: "已取消", body: `保留 ${completed} 页`, kind: "warn", timeout: 1800 });
     } else {
       const totalBytes = state.results.reduce((sum, result) => sum + result.blob.size, 0);
       setStatus(`完成 ${completed} 页 · ${dpi} DPI · ${formatBytes(totalBytes)}`, "success");
+      Esc.toast({
+        title: "导出完成",
+        body: `${completed} 页 · ${dpi} DPI · ${formatBytes(totalBytes)}`,
+        kind: "ok",
+        timeout: 2200,
+      });
     }
   } catch (error) {
     failedPage = plan[completed]?.pageNumber ?? null;
@@ -683,12 +688,15 @@ async function convert() {
     hideProgress();
     setBusy(false);
     updateConvertState();
-    els.convert.textContent = state.results.length ? "重新转换" : "开始转换";
+    els.convertLabel.textContent = state.results.length ? "重新转换" : "开始转换";
     els.downloadZip.hidden = state.results.length === 0;
     els.resultsPanel.hidden = state.results.length === 0;
     if (state.results.length) {
-      els.downloadZip.textContent = `下载全部 ZIP（${state.results.length} 页）`;
+      els.downloadZipLabel.textContent = `下载全部 ZIP（${state.results.length} 页）`;
     }
+    /* 结果出现后，ZIP 是下一步的主操作；转换退成次要动作。 */
+    els.convert.classList.toggle("esc-btn--primary", state.results.length === 0);
+    els.convert.classList.toggle("esc-btn--soft", state.results.length > 0);
   }
 }
 
@@ -708,6 +716,7 @@ async function downloadZip() {
     const dpi = state.results[0]?.dpi || state.dpi;
     downloadBlob(blob, `${state.baseName}-${dpi}dpi.zip`);
     setStatus(`已打包 ${state.results.length} 页 · ${formatBytes(blob.size)}`, "success");
+    Esc.toast({ title: "ZIP 已下载", body: `${state.results.length} 页 · ${formatBytes(blob.size)}`, kind: "ok", timeout: 2000 });
   } catch (error) {
     setStatus(`打包失败：${error?.message || error}`, "error");
   } finally {
@@ -809,28 +818,10 @@ els.dropzone.addEventListener("keydown", (event) => {
   }
 });
 
-let dragDepth = 0;
-els.dropzone.addEventListener("dragenter", (event) => {
-  event.preventDefault();
+/* esc.js 接管了拖拽高亮与 drop，统一从 esc:files 事件接收文件。 */
+els.dropzone.addEventListener("esc:files", (event) => {
   if (state.busy) return;
-  dragDepth++;
-  els.dropzone.classList.add("is-dragover");
-});
-els.dropzone.addEventListener("dragover", (event) => {
-  event.preventDefault();
-  if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
-});
-els.dropzone.addEventListener("dragleave", (event) => {
-  event.preventDefault();
-  dragDepth = Math.max(0, dragDepth - 1);
-  if (dragDepth === 0) els.dropzone.classList.remove("is-dragover");
-});
-els.dropzone.addEventListener("drop", (event) => {
-  event.preventDefault();
-  dragDepth = 0;
-  els.dropzone.classList.remove("is-dragover");
-  if (state.busy) return;
-  const file = event.dataTransfer?.files?.[0];
+  const file = event.detail?.files?.[0];
   if (file) {
     handleFile(file).catch((error) => setStatus(`读取失败：${error?.message || error}`, "error"));
   }
@@ -845,12 +836,20 @@ els.fileRemove.addEventListener("click", async (event) => {
   await resetAll();
 });
 
-els.convert.addEventListener("click", () => {
+function runConvert() {
   convert().catch((error) => {
     setStatus(`转换失败：${error?.message || error}`, "error");
     setBusy(false);
     updateConvertState();
   });
+}
+
+els.convert.addEventListener("click", runConvert);
+document.addEventListener("keydown", (event) => {
+  if (!(event.metaKey || event.ctrlKey) || event.key !== "Enter") return;
+  if (!state.pdf || state.busy) return;
+  event.preventDefault();
+  runConvert();
 });
 
 els.cancel.addEventListener("click", () => {

@@ -2,7 +2,8 @@
 
 纯前端的 PDF → PNG 工具。PDF 只在浏览器内解析和渲染，不会上传服务器。
 
-视觉风格参考 Fuwari / overdose.chat：hue 315、1rem 圆角、Roboto + JetBrains Mono、卡片式布局、深浅色主题。
+界面使用 [Esc UI](https://github.com/Escape2snap/e5c4p3Template) 1.0：由单一 `--esc-hue` 驱动的设计系统，
+顶栏 / 参数卡 / 预览 pane / 状态栏骨架、虚线分隔、等宽数字和四层表面都来自它。
 
 ## 快速开始
 
@@ -23,8 +24,16 @@ python3 -m http.server 8765
 - 逐页渲染 PNG，显示尺寸、文件大小，单页下载
 - 一键打包 ZIP（PNG 已压缩，ZIP 采用 store 模式，不再重复压缩）
 - 预估单页输出尺寸和 RGBA 内存，超过安全上限时提示
-- 深色 / 浅色主题，记忆选择
+- 浅色 / 深色 / 跟随系统，主题色相 0–360 可调，记忆选择
 - 全程无后端、无上传；静态资源同源加载
+
+## 设计与主题
+
+Esc UI 的色调、间距、圆角与动效全部来自 `--esc-*` token。
+
+- 顶栏右侧可以调主题色相（0–360），并切换亮 / 暗 / 跟随系统。
+- 选择保存在 `localStorage` 的 `esc:theme` / `esc:hue`；旧版 `pdf-theme` 会在启动时自动迁移。
+- 截图 / 评审可临时用 URL 参数覆盖：`?theme=dark&hue=180&density=compact`（不会写回本地）。
 
 ## 文件结构
 
@@ -36,15 +45,15 @@ pdf2pngOnline/
 ├── deploy.sh
 ├── deploy.conf.example
 ├── assets/
-│   ├── style.css        Fuwari 设计令牌 + 应用样式
+│   ├── style.css        Esc UI 之上的应用层样式
 │   └── app.js           PDF 加载、预览、转换、ZIP、主题
 ├── vendor/
+│   ├── esc/             Esc UI 1.0（esc.min.css / esc.js / boot.js / icons.js / fonts / LICENSE）
 │   ├── pdfjs/           pdfjs-dist 6.4.299（含 worker、cmaps、字体、wasm、icc）
-│   ├── fflate/          fflate 0.8.2，浏览器 ZIP
-│   └── fonts/           Roboto / JetBrains Mono woff2
+│   └── fflate/          fflate 0.8.2，浏览器 ZIP
 ```
 
-没有构建步骤；改完刷新即可。`vendor/pdfjs` 和 `vendor/fflate` 的许可证已放在各自目录。
+没有构建步骤；改完刷新即可。`vendor/pdfjs`、`vendor/fflate` 和 `vendor/esc` 的许可证已放在各自目录。
 
 ## 资源限制
 
@@ -92,4 +101,5 @@ location ~* \.(mjs|wasm)$ {
 
 - [PDF.js](https://mozilla.github.io/pdf.js/) `6.4.299`（Apache-2.0）
 - [fflate](https://github.com/101arrowz/fflate) `0.8.2`（MIT）
-- 字体：Roboto（Apache-2.0）、JetBrains Mono（OFL-1.1）
+- [Esc UI](https://github.com/Escape2snap/e5c4p3Template) `1.0`（MIT）
+- 字体：Roboto、JetBrains Mono（OFL-1.1）

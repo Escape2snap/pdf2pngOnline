@@ -1,220 +1,309 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF 工坊 · PDF 转 PNG</title>
-<meta name="description" content="PDF 转 PNG，DPI 可调。" />
-<meta name="theme-color" content="#f6edf4" />
-<meta name="color-scheme" content="light dark" />
-<link rel="icon" href="favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="assets/style.css" />
+<meta name="description" content="PDF 转 PNG，DPI 可调。文件只在浏览器内解析，不上传服务器。">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script>
+  /* 旧版主题键迁移到 Esc UI，避免升级后丢掉用户选择。 */
   (function () {
     try {
-      var saved = localStorage.getItem("pdf-theme");
-      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (dark) document.documentElement.classList.add("dark");
+      var old = localStorage.getItem("pdf-theme");
+      if (old && !localStorage.getItem("esc:theme")) localStorage.setItem("esc:theme", old);
     } catch (e) {}
   })();
 </script>
+<!-- boot.js 必须在样式表之前：在首帧前恢复主题 / 色相 / 密度。 -->
+<script src="vendor/esc/boot.js"></script>
+<link rel="stylesheet" href="vendor/esc/esc.min.css">
+<link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
-<noscript><div class="noscript">需要启用 JavaScript。</div></noscript>
-<header class="navbar">
-  <div class="navbar-inner">
-    <a class="brand btn-plain scale-animation" href="./" aria-label="PDF 工坊首页">
-      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M6.5 3.5h7l4 4v13h-11z" />
-        <path d="M13.5 3.5v4h4" />
-        <path d="M12 11.5v5.2" />
-        <path d="m9.9 14.7 2.1 2.1 2.1-2.1" />
-      </svg>
-      <span>PDF 工坊</span>
+<body class="esc-app">
+<a class="esc-skip" href="#main">跳到主要内容</a>
+
+<header class="esc-navbar">
+  <div class="esc-navbar__inner">
+    <a class="esc-nav__brand" href="./" aria-label="PDF 工坊首页">
+      <span class="esc-nav__logo" aria-hidden="true">
+        <svg class="esc-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3.5h7l4.5 4.5v12.5H6z"/>
+          <path d="M13 3.5V8h4.5"/>
+          <path d="M12 11v5.5"/><path d="m9.7 14.2 2.3 2.3 2.3-2.3"/>
+        </svg>
+      </span>
+      PDF 工坊
+      <span class="esc-badge esc-badge--mono esc-badge--outline">LOCAL</span>
     </a>
-    <div class="navbar-right">
-      <button class="btn-plain scale-animation icon-btn" id="theme-switch" type="button" aria-label="切换深浅色">
-        <span class="icon-sun" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M17 12a5 5 0 1 1-10 0a5 5 0 0 1 10 0Z"/>
-            <path stroke-linecap="round" d="M12 2c-.377.333-.905 1.2 0 2m0 16c.377.333.906 1.2 0 2m7.5-17.497c-.532-.033-1.575.22-1.496 1.495M5.496 17.5c.033.532-.22 1.575-1.496 1.496M5.003 4.5c-.033.532.22 1.576 1.497 1.497M18 17.503c.532-.032 1.575.208 1.496 1.414M22 12c-.333-.377-1.2-.905-2 0m-16-.5c-.333.377-1.2.906-2 0"/>
-          </g></svg>
-        </span>
-        <span class="icon-moon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.5 14.469A8.107 8.107 0 0 1 9.531 3.5A9.12 9.12 0 1 0 20.5 14.469m1-2.469A9.5 9.5 0 0 0 12 2.5"/></svg>
-        </span>
+    <nav class="esc-nav" aria-label="站点">
+      <a class="esc-nav__link is-current" aria-current="page" href="./">PDF → PNG</a>
+    </nav>
+    <div class="esc-navbar__actions">
+      <div class="esc-pop" data-esc-pop>
+        <button class="esc-btn esc-btn--ghost esc-btn--icon" type="button" data-esc-pop-trigger aria-expanded="false" aria-controls="hue-pop" aria-label="主题色" data-tip="主题色" data-tip-pos="bottom">
+          <svg class="esc-i" aria-hidden="true"><use href="#i-wheel"></use></svg>
+        </button>
+        <div class="esc-pop__panel" id="hue-pop" style="--esc-pop-w: 17rem">
+          <div class="esc-hue">
+            <div class="esc-hue__head">
+              <span class="esc-hue__title"><svg class="esc-i" aria-hidden="true"><use href="#i-palette"></use></svg>主题色</span>
+              <span class="esc-hue__readout" data-esc-hue-value>325</span>
+            </div>
+            <div class="esc-slider esc-slider--hue">
+              <input type="range" min="0" max="360" step="1" value="325" data-esc-hue-input aria-label="色相">
+            </div>
+            <div class="esc-hue__presets" role="radiogroup" aria-label="预设色相">
+              <button class="esc-hue__dot" type="button" role="radio" aria-checked="false" style="--h:0" data-esc-hue-preset="0" aria-label="色相 0"></button>
+              <button class="esc-hue__dot" type="button" role="radio" aria-checked="false" style="--h:35" data-esc-hue-preset="35" aria-label="色相 35"></button>
+              <button class="esc-hue__dot" type="button" role="radio" aria-checked="false" style="--h:70" data-esc-hue-preset="70" aria-label="色相 70"></button>
+              <button class="esc-hue__dot" type="button" role="radio" aria-checked="false" style="--h:110" data-esc-hue-preset="110" aria-label="色相 110"></button>
+              <button class="esc-hue__dot" type="button" role="radio" aria-checked="false" style="--h:150" data-esc-hue-preset="150" aria-label="色相 150"></button>
+              <button class="esc-hue__dot" type="button" role="radio" aria-checked="false" style="--h:190" data-esc-hue-preset="190" aria-label="色相 190"></button>
+              <button class="esc-hue__dot" type="button" role="radio" aria-checked="false" style="--h:230" data-esc-hue-preset="230" aria-label="色相 230"></button>
+              <button class="esc-hue__dot" type="button" role="radio" aria-checked="false" style="--h:270" data-esc-hue-preset="270" aria-label="色相 270"></button>
+              <button class="esc-hue__dot" type="button" role="radio" aria-checked="false" style="--h:325" data-esc-hue-preset="325" aria-label="色相 325"></button>
+            </div>
+            <div class="esc-hue__foot">
+              <button class="esc-btn esc-btn--ghost esc-btn--sm" type="button" data-esc-hue-reset>
+                <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-reset"></use></svg>默认
+              </button>
+              <div class="esc-theme" role="group" aria-label="亮暗模式">
+                <button class="esc-theme__opt" type="button" data-esc-theme-opt="light" aria-pressed="false" data-tip="浅色" aria-label="浅色">
+                  <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-sun"></use></svg>
+                </button>
+                <button class="esc-theme__opt" type="button" data-esc-theme-opt="dark" aria-pressed="false" data-tip="深色" aria-label="深色">
+                  <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-moon"></use></svg>
+                </button>
+                <button class="esc-theme__opt" type="button" data-esc-theme-opt="auto" aria-pressed="false" data-tip="跟随系统" aria-label="跟随系统">
+                  <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-monitor"></use></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="esc-btn esc-btn--ghost esc-btn--icon" type="button" data-esc-theme-cycle aria-label="切换亮暗模式" data-tip="亮 / 暗 / 自动" data-tip-pos="bottom">
+        <span data-icon-for="light"><svg class="esc-i" aria-hidden="true"><use href="#i-sun"></use></svg></span>
+        <span data-icon-for="dark"><svg class="esc-i" aria-hidden="true"><use href="#i-moon"></use></svg></span>
+        <span data-icon-for="auto"><svg class="esc-i" aria-hidden="true"><use href="#i-monitor"></use></svg></span>
       </button>
     </div>
   </div>
 </header>
 
-<div class="page">
-  <h1 class="sr-only">PDF 转 PNG</h1>
-
-  <div class="layout">
-    <aside class="sidebar">
-
-      <section class="card-base panel upload-panel" aria-labelledby="file-heading">
-        <div class="panel-head">
-          <h2 id="file-heading">文件</h2>
-          <span class="hint" id="file-hint">未选择</span>
-        </div>
-
-        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择 PDF 文件">
-          <input type="file" id="file-input" accept="application/pdf,.pdf" hidden />
-          <div class="drop-empty" id="drop-empty">
-            <div class="drop-icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M13 8h14l8 8v24H13z" />
-                <path d="M27 8v8h8" />
-                <path d="M24 22v10" />
-                <path d="m19.5 27.5 4.5 4.5 4.5-4.5" />
-              </svg>
-            </div>
-            <p class="drop-title">拖入 PDF，或点击选择</p>
-            <p class="drop-sub">最大 100 MB</p>
-          </div>
-
-          <div class="file-card" id="file-card" title="点击更换文件" hidden>
-            <span class="file-type mono">PDF</span>
-            <div class="file-main">
-              <strong id="file-name">document.pdf</strong>
-              <span id="file-meta" class="mono">—</span>
-            </div>
-            <button class="btn-plain scale-animation file-remove" id="file-remove" type="button" aria-label="移除文件">×</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="card-base panel settings-panel" aria-labelledby="settings-heading">
-        <div class="panel-head">
-          <h2 id="settings-heading">导出设置</h2>
-          <span class="hint">PNG</span>
-        </div>
-
-        <div class="field">
-          <label for="dpi">分辨率</label>
-          <div class="input-suffix">
-            <input type="number" id="dpi" min="36" max="600" step="1" value="300" inputmode="numeric" />
-            <span class="mono">DPI</span>
-          </div>
-          <div class="preset-row" id="dpi-presets" aria-label="常用分辨率">
-            <button class="chip" type="button" data-dpi="72">72</button>
-            <button class="chip" type="button" data-dpi="96">96</button>
-            <button class="chip" type="button" data-dpi="150">150</button>
-            <button class="chip" type="button" data-dpi="200">200</button>
-            <button class="chip is-active" type="button" data-dpi="300">300</button>
-            <button class="chip" type="button" data-dpi="600">600</button>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="field">
-          <label class="check" for="all-pages">
-            <input type="checkbox" id="all-pages" checked />
-            <span>导出全部页面</span>
-          </label>
-          <div class="row page-range" id="page-range">
-            <div class="field">
-              <label for="page-from">起始页</label>
-              <input type="number" id="page-from" min="1" step="1" value="1" disabled />
-            </div>
-            <div class="field">
-              <label for="page-to">结束页</label>
-              <input type="number" id="page-to" min="1" step="1" value="1" disabled />
-            </div>
-          </div>
-        </div>
-
-        <div class="summary-box" id="summary-box" hidden>
-          <div><span>范围</span><strong id="summary-pages">—</strong></div>
-          <div><span>单页尺寸</span><strong id="summary-size">—</strong></div>
-          <div><span>单页内存</span><strong id="summary-mem">—</strong></div>
-        </div>
-      </section>
-
-    </aside>
-
-    <main class="content">
-
-      <section class="card-base panel preview-panel" aria-labelledby="preview-heading">
-        <div class="panel-head">
-          <h2 id="preview-heading">预览</h2>
-          <span class="hint" id="preview-meta">等待 PDF</span>
-        </div>
-
-        <div class="preview-stage" id="stage">
-          <div class="preview-empty" id="preview-empty">
-            <div class="empty-art" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="10" y="9" width="32" height="42" rx="3" />
-                <path d="M18 19h16M18 26h16M18 33h10" />
-                <circle cx="45" cy="44" r="10" fill="var(--card-bg)" />
-                <path d="M45 39v7" /><path d="m41.5 42.5 3.5 3.5 3.5-3.5" />
-              </svg>
-            </div>
-            <p>选择 PDF 后预览</p>
-          </div>
-          <div class="preview-loading" id="preview-loading" hidden><span class="spinner"></span>正在解析 PDF…</div>
-        </div>
-
-        <div class="actions">
-          <button class="btn-primary" id="convert" type="button" disabled>开始转换</button>
-          <button class="btn-regular" id="download-zip" type="button" hidden>下载全部 ZIP</button>
-          <button class="btn-plain scale-animation" id="cancel" type="button" hidden>取消</button>
-          <button class="btn-plain scale-animation" id="reset" type="button" hidden>清空</button>
-        </div>
-
-        <div class="progress-wrap" id="progress-wrap" hidden>
-          <div class="progress-label">
-            <span id="progress-text">准备中…</span>
-            <span class="mono" id="progress-pct">0%</span>
-          </div>
-          <progress id="progress" max="100" value="0" aria-label="转换进度"></progress>
-        </div>
-
-        <p class="status" id="status" role="status" aria-live="polite"></p>
-      </section>
-
-      <section class="card-base panel results-panel" id="results-panel" aria-labelledby="results-heading" hidden>
-        <div class="panel-head">
-          <h2 id="results-heading">导出结果</h2>
-          <span class="hint" id="results-meta"></span>
-        </div>
-        <div class="result-grid" id="results"></div>
-      </section>
-
-    </main>
-  </div>
-
-  <footer class="footer">
-    <span>PDF.js 6.4.299</span>
-    <!--ICP-->
-  </footer>
-</div>
-
-<dialog class="modal" id="password-dialog" aria-labelledby="password-title">
-  <form id="password-form" method="dialog">
-    <input type="text" name="username" autocomplete="username" hidden />
-    <div class="modal-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="5" y="10" width="14" height="10" rx="2" />
-        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-      </svg>
+<main class="esc-app__main" id="main">
+  <div class="esc-stack" style="--esc-gap: var(--esc-sp-4)">
+    <div class="esc-row page-head">
+      <div class="esc-stack esc-stack--tight page-head__text">
+        <span class="esc-eyebrow">PDF · PNG · LOCAL</span>
+        <h1 class="esc-title tool-title">PDF 转 PNG</h1>
+        <p class="esc-t-sm esc-dim page-lede">按页渲染 PNG，DPI 可调。文件只在浏览器内解析，不上传服务器。</p>
+      </div>
+      <div class="esc-row page-head__badges">
+        <span class="esc-badge esc-badge--ok"><svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-lock"></use></svg>仅本地处理</span>
+        <span class="esc-badge esc-badge--mono esc-badge--outline">PDF.js 6.4.299</span>
+      </div>
     </div>
-    <h2 id="password-title">这个 PDF 有密码</h2>
-    <p id="password-hint">输入打开密码。</p>
-    <label class="sr-only" for="password-input">PDF 密码</label>
-    <input type="password" id="password-input" autocomplete="current-password" placeholder="输入密码" />
-    <p class="form-error" id="password-error" hidden></p>
-    <div class="modal-actions">
-      <button class="btn-plain scale-animation" id="password-cancel" type="button">取消</button>
-      <button class="btn-primary" id="password-submit" type="submit">打开 PDF</button>
+
+    <div class="esc-split tool-split" style="--esc-split-aside: 21rem">
+      <aside class="esc-stack">
+        <section class="esc-card" aria-labelledby="file-heading">
+          <div class="esc-card__head">
+            <h2 class="esc-card__title" id="file-heading">
+              <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-file"></use></svg>文件
+            </h2>
+            <span class="esc-card__sub esc-mono" id="file-hint">未选择</span>
+          </div>
+          <div class="esc-card__body">
+            <div class="esc-drop pdf-drop" id="dropzone" role="button" tabindex="0" data-esc-drop aria-label="选择 PDF 文件">
+              <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+              <div class="drop-empty" id="drop-empty">
+                <span class="esc-drop__icon"><svg class="esc-i esc-i--lg" aria-hidden="true"><use href="#i-upload"></use></svg></span>
+                <span class="esc-drop__title">拖入 PDF，或点击选择</span>
+                <span class="esc-drop__hint">最大 100 MB · 只在本地读取</span>
+              </div>
+              <div class="file-card" id="file-card" title="点击更换文件" hidden>
+                <span class="file-type" aria-hidden="true">PDF</span>
+                <div class="file-main">
+                  <strong id="file-name">document.pdf</strong>
+                  <span class="esc-mono" id="file-meta">—</span>
+                </div>
+                <button class="esc-btn esc-btn--ghost esc-btn--icon esc-btn--sm file-remove" id="file-remove" type="button" aria-label="移除文件">
+                  <svg class="esc-i" aria-hidden="true"><use href="#i-x"></use></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="esc-card" aria-labelledby="settings-heading">
+          <div class="esc-card__head">
+            <h2 class="esc-card__title" id="settings-heading">
+              <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-sliders"></use></svg>导出设置
+            </h2>
+            <span class="esc-badge esc-badge--mono esc-badge--outline">PNG</span>
+          </div>
+          <div class="esc-card__body">
+            <div class="esc-field">
+              <div class="esc-field__top">
+                <label class="esc-field__label" for="dpi">分辨率</label>
+                <span class="esc-field__hint">36–600</span>
+              </div>
+              <div class="esc-input-group">
+                <input class="esc-input esc-input--mono" type="number" id="dpi" min="36" max="600" step="1" value="300" inputmode="numeric">
+                <span class="esc-input-group__addon">DPI</span>
+              </div>
+            </div>
+            <div class="preset-row" id="dpi-presets" role="group" aria-label="常用分辨率">
+              <button class="esc-chip" type="button" data-dpi="72" aria-pressed="false">72</button>
+              <button class="esc-chip" type="button" data-dpi="96" aria-pressed="false">96</button>
+              <button class="esc-chip" type="button" data-dpi="150" aria-pressed="false">150</button>
+              <button class="esc-chip" type="button" data-dpi="200" aria-pressed="false">200</button>
+              <button class="esc-chip" type="button" data-dpi="300" aria-pressed="true">300</button>
+              <button class="esc-chip" type="button" data-dpi="600" aria-pressed="false">600</button>
+            </div>
+            <div class="esc-divider"></div>
+            <label class="esc-switch">
+              <input type="checkbox" id="all-pages" role="switch" checked>
+              <span class="esc-switch__track"></span>
+              导出全部页面
+            </label>
+            <div class="esc-grid esc-grid--2 page-range" id="page-range" style="--esc-gap: var(--esc-sp-3)">
+              <div class="esc-field">
+                <label class="esc-field__label" for="page-from">起始页</label>
+                <input class="esc-input esc-input--mono" type="number" id="page-from" min="1" step="1" value="1" disabled>
+              </div>
+              <div class="esc-field">
+                <label class="esc-field__label" for="page-to">结束页</label>
+                <input class="esc-input esc-input--mono" type="number" id="page-to" min="1" step="1" value="1" disabled>
+              </div>
+            </div>
+            <div class="summary-box esc-well" id="summary-box" hidden>
+              <div class="esc-kv esc-kv--leader">
+                <div class="esc-kv__row"><dt>范围</dt><dd class="esc-mono" id="summary-pages">—</dd></div>
+                <div class="esc-kv__row"><dt>单页尺寸</dt><dd class="esc-mono" id="summary-size">—</dd></div>
+                <div class="esc-kv__row"><dt>单页内存</dt><dd class="esc-mono" id="summary-mem">—</dd></div>
+              </div>
+            </div>
+          </div>
+          <div class="esc-card__foot">
+            <button class="esc-btn esc-btn--ghost" id="reset" type="button" hidden>
+              <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-reset"></use></svg>清空
+            </button>
+            <button class="esc-btn esc-btn--primary" id="convert" type="button" disabled>
+              <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-play"></use></svg>
+              <span id="convert-label">开始转换</span>
+              <kbd>⌘↵</kbd>
+            </button>
+          </div>
+        </section>
+
+        <div class="esc-alert esc-alert--neutral privacy-note">
+          <span class="esc-alert__icon"><svg class="esc-i" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+          <div class="esc-alert__text">
+            <span class="esc-alert__title">文件不离开浏览器</span>
+            <span class="esc-alert__body">没有上传接口，刷新页面即清空。</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="esc-stack">
+        <section class="esc-pane preview-panel" id="preview-panel" aria-labelledby="preview-heading">
+          <div class="esc-pane__head">
+            <h2 class="esc-pane__title" id="preview-heading">
+              <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-image"></use></svg>预览
+            </h2>
+            <span class="esc-badge esc-badge--mono esc-badge--outline" id="preview-meta">等待 PDF</span>
+            <span class="esc-push"></span>
+            <button class="esc-btn esc-btn--danger-soft esc-btn--sm" id="cancel" type="button" hidden>
+              <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-x"></use></svg>取消
+            </button>
+          </div>
+          <div class="esc-pane__body">
+            <div class="preview-stage" id="stage">
+              <div class="esc-empty preview-empty" id="preview-empty">
+                <span class="esc-empty__icon"><svg class="esc-i esc-i--lg" aria-hidden="true"><use href="#i-file"></use></svg></span>
+                <span class="esc-empty__title">还没有 PDF</span>
+                <span class="esc-empty__desc">从左边拖入或选择一个 PDF，第一页会出现在这里。</span>
+              </div>
+              <div class="preview-loading" id="preview-loading" hidden>
+                <span class="esc-spinner esc-spinner--accent"></span>
+                <span>正在解析 PDF…</span>
+              </div>
+            </div>
+            <div class="progress-wrap" id="progress-wrap" hidden>
+              <div class="progress-label">
+                <span id="progress-text">准备中…</span>
+                <span class="esc-mono" id="progress-pct">0%</span>
+              </div>
+              <progress id="progress" max="100" value="0" aria-label="转换进度"></progress>
+            </div>
+          </div>
+          <div class="esc-pane__foot">
+            <span class="esc-status" id="status" role="status" aria-live="polite"></span>
+            <span class="esc-mono esc-nowrap">PDF → PNG</span>
+          </div>
+        </section>
+
+        <section class="esc-card results-panel" id="results-panel" aria-labelledby="results-heading" hidden>
+          <div class="esc-card__head">
+            <h2 class="esc-card__title" id="results-heading">
+              <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-grid"></use></svg>导出结果
+            </h2>
+            <span class="esc-card__sub esc-mono" id="results-meta"></span>
+            <span class="esc-push"></span>
+            <button class="esc-btn esc-btn--primary esc-btn--sm" id="download-zip" type="button" hidden>
+              <svg class="esc-i esc-i--sm" aria-hidden="true"><use href="#i-download"></use></svg>
+              <span id="download-zip-label">下载全部 ZIP</span>
+            </button>
+          </div>
+          <div class="esc-card__body esc-card__body--flush">
+            <div class="result-grid" id="results"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="esc-statusbar">
+  <span class="esc-statusbar__item"><span class="esc-dot esc-dot--ok"></span>本地处理</span>
+  <span class="esc-statusbar__item">无上传 · 无后端</span>
+  <span class="esc-statusbar__item"><!--ICP--></span>
+  <span class="esc-statusbar__item esc-statusbar__item--push">PDF.js 6.4.299 · Esc UI</span>
+</footer>
+
+<dialog class="esc-dialog esc-dialog--sm" id="password-dialog" aria-labelledby="password-title">
+  <form class="password-form" id="password-form" method="dialog">
+    <input type="text" name="username" autocomplete="username" hidden>
+    <div class="esc-dialog__head">
+      <h2 class="esc-dialog__title" id="password-title">这个 PDF 有密码</h2>
+    </div>
+    <div class="esc-dialog__body">
+      <div class="esc-alert esc-alert--info">
+        <span class="esc-alert__icon"><svg class="esc-i" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+        <div class="esc-alert__text">
+          <span class="esc-alert__title">需要打开密码</span>
+          <span class="esc-alert__body" id="password-hint">输入打开密码后继续。密码不会被保存或上传。</span>
+        </div>
+      </div>
+      <div class="esc-field">
+        <label class="esc-field__label" for="password-input">PDF 密码</label>
+        <input class="esc-input" type="password" id="password-input" autocomplete="current-password" placeholder="输入密码">
+      </div>
+      <p class="esc-field__error" id="password-error" hidden></p>
+    </div>
+    <div class="esc-dialog__foot">
+      <button class="esc-btn esc-btn--ghost" id="password-cancel" type="button">取消</button>
+      <button class="esc-btn esc-btn--primary" id="password-submit" type="submit">打开 PDF</button>
     </div>
   </form>
 </dialog>
 
+<script src="vendor/esc/icons.js"></script>
+<script type="module" src="vendor/esc/esc.js"></script>
 <script type="module" src="assets/app.js"></script>
 </body>
 </html>
